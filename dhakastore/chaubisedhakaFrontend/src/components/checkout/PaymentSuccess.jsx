@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import axios from "axios";
 import { CheckCircle, Download, ShoppingBag } from "lucide-react";
+import toast from "react-hot-toast";
 
 const PaymentSuccess = () => {
   const [searchParams] = useSearchParams();
@@ -12,7 +13,7 @@ const PaymentSuccess = () => {
   useEffect(() => {
     const transactionId = searchParams.get("transactionId");
     const status = searchParams.get("status");
-    
+
     if (transactionId && status === "SUCCESS") {
       verifyPayment(transactionId);
     }
@@ -24,6 +25,8 @@ const PaymentSuccess = () => {
         params: { transactionId, status: "SUCCESS" }
       });
       setPaymentDetails(response.data);
+      toast.success("Payment completed successfully!");
+      navigate("/");
     } catch (error) {
       console.error("Payment verification failed:", error);
     } finally {
@@ -54,7 +57,7 @@ const PaymentSuccess = () => {
           <h1 className="text-2xl font-bold text-white">Payment Successful!</h1>
           <p className="text-green-100 mt-2">Thank you for your purchase</p>
         </div>
-        
+
         <div className="p-6">
           <div className="space-y-3 mb-6">
             <div className="flex justify-between">
@@ -75,7 +78,7 @@ const PaymentSuccess = () => {
               <Download className="w-5 h-5" />
               Download Receipt
             </button>
-            
+
             <button
               onClick={() => navigate("/orders")}
               className="w-full border-2 border-green-600 text-green-600 font-bold py-3 rounded-xl flex items-center justify-center gap-2"
