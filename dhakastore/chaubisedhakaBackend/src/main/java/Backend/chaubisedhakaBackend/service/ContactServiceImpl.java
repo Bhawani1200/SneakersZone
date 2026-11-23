@@ -31,7 +31,7 @@ public class ContactServiceImpl implements ContactService {
     @Value("${spring.mail.username}")
     private String emailFrom;
 
-    @Value("${contact.email.to:admin@ecommerce.com}")
+    @Value("${contact.email.to:sneakerszone1980@gmail.com}")
     private String emailTo;
 
     private static final Logger log = LoggerFactory.getLogger(ContactServiceImpl.class);
@@ -123,39 +123,28 @@ public class ContactServiceImpl implements ContactService {
         log.info("Marking contact as read for ID: {}", id);
         return updateContactStatus(id, Contact.Status.READ);
     }
-    private void sendEmailNotification(ContactRequestDTO contactRequest) {
-        try {
-            if (emailFrom == null || emailFrom.isEmpty()) {
-                log.warn("Email sender not configured, skipping email notification");
-                return;
-            }
-
-            if (emailTo == null || emailTo.isEmpty()) {
-                log.warn("Email recipient not configured, skipping email notification");
-                return;
-            }
-
-            MimeMessage mimeMessage = mailSender.createMimeMessage();
-            MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, true, "UTF-8");
-
-            helper.setFrom(emailFrom);
-            helper.setTo(emailTo);
-            helper.setReplyTo(contactRequest.getEmail());
-            helper.setSubject("New Contact Message from " + contactRequest.getName());
-
-            String htmlContent = buildEmailHtml(contactRequest);
-            helper.setText(htmlContent, true);
-
-            mailSender.send(mimeMessage);
-            log.info("Email notification sent successfully to: {}", emailTo);
-
-        } catch (MessagingException e) {
-            log.error("Failed to send email: {}", e.getMessage(), e);
-            // Don't throw exception here - email failure shouldn't stop the contact submission
-            // Just log the error
-        } catch (Exception e) {
-            log.error("Unexpected error while sending email: {}", e.getMessage(), e);
+    private void sendEmailNotification(ContactRequestDTO contactRequest) throws MessagingException {
+        if (emailFrom == null || emailFrom.isBlank()) {
+            throw new IllegalStateException("Contact email sender is not configured");
         }
+
+        if (emailTo == null || emailTo.isBlank()) {
+            throw new IllegalStateException("Contact email recipient is not configured");
+        }
+
+        MimeMessage mimeMessage = mailSender.createMimeMessage();
+        MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, true, "UTF-8");
+
+        helper.setFrom(emailFrom);
+        helper.setTo(emailTo);
+        helper.setReplyTo(contactRequest.getEmail());
+        helper.setSubject("New Contact Message from " + contactRequest.getName());
+
+        String htmlContent = buildEmailHtml(contactRequest);
+        helper.setText(htmlContent, true);
+
+        mailSender.send(mimeMessage);
+        log.info("Email notification sent successfully to: {}", emailTo);
     }
 
     private String buildEmailHtml(ContactRequestDTO contactRequest) {

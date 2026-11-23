@@ -145,7 +145,7 @@ const Navigation = () => {
 
       {/* Middle Bar */}
       <div className="border-b border-zinc-200 dark:border-zinc-800">
-        <div className="w-full max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-12 py-5">
+        <div className="w-full max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-12 py-3 sm:py-5">
           <div className="flex items-center justify-between gap-4">
             {/* Mobile Menu Button */}
             <button
@@ -160,11 +160,11 @@ const Navigation = () => {
             </button>
 
             {/* Logo */}
-            <Link to="/" className="flex-shrink-0 block">
+            <Link to="/" className="flex-shrink-0 block rounded-md bg-white p-1">
               <img
                 src={logo2}
-                alt="Logo"
-                className="h-8 sm:h-14 lg:h-14 w-auto max-w-[140px] sm:max-w-none object-contain"
+                alt="Sneakerz Zone"
+                className="h-auto w-[clamp(6rem,30vw,8.75rem)] sm:w-44 lg:w-52 max-h-14 object-contain"
               />
             </Link>
 
@@ -177,7 +177,7 @@ const Navigation = () => {
             <div className="flex items-center gap-2 sm:gap-4 lg:gap-6">
               <button
                 onClick={toggleDarkMode}
-                className="p-3 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-xl transition-all hover:scale-110"
+                className="p-2 sm:p-3 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-xl transition-all hover:scale-110"
               >
                 {darkMode ? (
                   <Sun className="w-6 h-6 text-yellow-500" />
