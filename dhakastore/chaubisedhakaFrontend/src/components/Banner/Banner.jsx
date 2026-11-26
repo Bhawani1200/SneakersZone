@@ -1,118 +1,169 @@
-import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "motion/react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { ArrowDownRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { Link } from "react-router-dom";
 
-import Image from "../designLayouts/Image";
 import { slides } from "./slidesData";
+
+const MotionDiv = motion.div;
+const MotionImg = motion.img;
 
 const Banner = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+  const activeSlide = slides[currentSlide];
 
   useEffect(() => {
+    if (isPaused) return undefined;
+
     const timer = setInterval(() => {
-      setCurrentSlide((prev) => (prev + 1) % slides.length);
-    }, 5000);
+      setCurrentSlide((previous) => (previous + 1) % slides.length);
+    }, 10000);
 
     return () => clearInterval(timer);
-  }, []);
+  }, [isPaused]);
 
-  const nextSlide = () => {
-    setCurrentSlide((prev) => (prev + 1) % slides.length);
+  const showNextSlide = () => {
+    setCurrentSlide((previous) => (previous + 1) % slides.length);
   };
 
-  const prevSlide = () => {
-    setCurrentSlide((prev) => (prev - 1 + slides.length) % slides.length);
+  const showPreviousSlide = () => {
+    setCurrentSlide((previous) => (previous - 1 + slides.length) % slides.length);
   };
 
   return (
-    <div className="relative h-[80vh] lg:h-screen overflow-hidden bg-black">
+    <section
+      aria-label="Featured collections"
+      aria-roledescription="carousel"
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+      onFocus={() => setIsPaused(true)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) {
+          setIsPaused(false);
+        }
+      }}
+      className="relative isolate h-[min(760px,82svh)] min-h-[590px] max-h-[760px] overflow-hidden bg-neutral-950 text-white"
+    >
       <AnimatePresence mode="wait">
-        <motion.div
-          key={currentSlide}
+        <MotionDiv
+          key={activeSlide.id}
+          role="group"
+          aria-roledescription="slide"
+          aria-label={`${currentSlide + 1} of ${slides.length}: ${activeSlide.title}`}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.7 }}
+          transition={{ duration: 0.6 }}
           className="absolute inset-0"
         >
-          <div className="absolute inset-0 z-0">
-            <Image
-              imgSrc={slides[currentSlide].img}
-              className="w-full h-full object-cover opacity-60"
-            />
-
-            <div className="absolute inset-0 bg-gradient-to-r from-black/80 to-transparent" />
-          </div>
-
-          <div className="w-full max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-12 h-full flex items-center justify-center relative z-10">
-            <motion.div
-              initial={{ y: 50, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              transition={{ delay: 0.2, duration: 0.8 }}
-              className="max-w-4xl text-white text-center"
-            >
-              <motion.h1
-                initial={{ y: 30, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                transition={{ delay: 0.4, duration: 0.8 }}
-                className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl font-black mb-4 sm:mb-6 leading-tight"
-              >
-                {slides[currentSlide].title}
-              </motion.h1>
-              <motion.p
-                initial={{ y: 30, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                transition={{ delay: 0.6, duration: 0.8 }}
-                className="text-lg sm:text-xl md:text-2xl lg:text-3xl mb-6 sm:mb-8 text-gray-100 max-w-lg lg:max-w-2xl mx-auto"
-              >
-                {slides[currentSlide].subtitle}
-              </motion.p>
-              <motion.div
-                initial={{ y: 30, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                transition={{ delay: 0.8, duration: 0.8 }}
-              >
-                <Link
-                  to={slides[currentSlide].link}
-                  className="inline-block bg-white text-gray-900 px-6 sm:px-8 md:px-10 py-3 sm:py-4 rounded-full font-bold text-base sm:text-lg md:text-xl hover:bg-gray-100 transition-colors shadow-lg hover:shadow-xl hover:scale-105 duration-300"
-                >
-                  {slides[currentSlide].cta}
-                </Link>
-              </motion.div>
-            </motion.div>
-          </div>
-        </motion.div>
+          <MotionImg
+            src={activeSlide.img}
+            alt=""
+            aria-hidden="true"
+            initial={{ scale: 1.04 }}
+            animate={{ scale: 1 }}
+            transition={{ duration: 6.5, ease: "linear" }}
+            className="absolute inset-0 h-full w-full object-cover object-center"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/55 to-black/10" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-black/15" />
+        </MotionDiv>
       </AnimatePresence>
 
-      {/* Navigation Arrows */}
-      <button
-        onClick={prevSlide}
-        className="absolute left-2 sm:left-4 md:left-8 top-1/2 -translate-y-1/2 w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 bg-white/20 hover:bg-white/30 backdrop-blur-sm rounded-full flex items-center justify-center transition-colors z-20"
-      >
-        <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6 text-white" />
-      </button>
+      <div className="relative z-10 mx-auto flex h-full w-full max-w-[1920px] flex-col justify-between px-5 py-8 sm:px-10 sm:py-10 lg:px-20 lg:py-14">
+        <div className="flex items-center justify-between">
+          <span className="text-xs font-semibold uppercase tracking-[0.28em] text-white/80 sm:text-sm">
+            Chaubisedhaka Store
+          </span>
+          <span className="hidden text-xs font-medium uppercase tracking-[0.24em] text-white/70 sm:block">
+            Style, made yours
+          </span>
+        </div>
 
-      <button
-        onClick={nextSlide}
-        className="absolute right-2 sm:right-4 md:right-8 top-1/2 -translate-y-1/2 w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 bg-white/20 hover:bg-white/30 backdrop-blur-sm rounded-full flex items-center justify-center transition-colors z-20"
-      >
-        <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6 text-white" />
-      </button>
+        <div className="flex w-full flex-1 items-center py-10 sm:py-12">
+          <AnimatePresence mode="wait">
+            <MotionDiv
+              key={activeSlide.id}
+              initial={{ opacity: 0, y: 22 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.45, ease: "easeOut" }}
+              className="max-w-3xl"
+            >
+              <p className="mb-5 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.24em] text-amber-200 sm:text-sm">
+                <span className="h-px w-8 bg-amber-200" />
+                {activeSlide.eyebrow}
+              </p>
+              <h1 className="max-w-3xl font-serif text-5xl font-medium leading-[0.98] tracking-[-0.045em] sm:text-6xl md:text-7xl lg:text-8xl">
+                {activeSlide.title}
+              </h1>
+              <p className="mt-6 max-w-xl text-base leading-7 text-white/80 sm:mt-7 sm:text-lg sm:leading-8">
+                {activeSlide.subtitle}
+              </p>
+              <Link
+                to={activeSlide.link}
+                className="mt-8 inline-flex min-h-14 items-center gap-6 rounded-full bg-white px-7 py-4 text-sm font-semibold text-neutral-950 transition duration-300 hover:bg-amber-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:mt-10 sm:px-8"
+              >
+                {activeSlide.cta}
+                <ArrowDownRight aria-hidden="true" size={18} />
+              </Link>
+            </MotionDiv>
+          </AnimatePresence>
+        </div>
 
-      {/* Slide Indicators */}
-      <div className="absolute bottom-20 left-1/2 -translate-x-1/2 flex gap-3 z-20">
-        {slides.map((_, index) => (
-          <button
-            key={index}
-            onClick={() => setCurrentSlide(index)}
-            className={`w-3 h-3 rounded-full transition-all ${
-              index === currentSlide ? "bg-white w-8" : "bg-white/50"
-            }`}
-          />
-        ))}
+        <div className="flex items-end justify-between gap-6 border-t border-white/25 pt-5 sm:pt-6">
+          <div className="flex items-center gap-5 sm:gap-8">
+            <p className="min-w-[58px] font-serif text-2xl tabular-nums sm:text-3xl">
+              <span>{String(currentSlide + 1).padStart(2, "0")}</span>
+              <span className="mx-1 text-white/45">/</span>
+              <span className="text-white/55">
+                {String(slides.length).padStart(2, "0")}
+              </span>
+            </p>
+            <div className="flex items-center gap-2" aria-label="Choose a slide">
+              {slides.map((slide, index) => (
+                <button
+                  key={slide.id}
+                  type="button"
+                  onClick={() => setCurrentSlide(index)}
+                  aria-label={`Go to slide ${index + 1}: ${slide.title}`}
+                  aria-current={index === currentSlide ? "true" : undefined}
+                  className="group flex h-8 items-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                >
+                  <span
+                    className={`h-1 rounded-full transition-all duration-300 ${
+                      index === currentSlide
+                        ? "w-10 bg-amber-200 sm:w-14"
+                        : "w-5 bg-white/45 group-hover:bg-white/80"
+                    }`}
+                  />
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={showPreviousSlide}
+              aria-label="Previous slide"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-white/40 text-white transition hover:border-white hover:bg-white hover:text-neutral-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:h-12 sm:w-12"
+            >
+              <ChevronLeft aria-hidden="true" size={20} />
+            </button>
+            <button
+              type="button"
+              onClick={showNextSlide}
+              aria-label="Next slide"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-white/40 text-white transition hover:border-white hover:bg-white hover:text-neutral-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:h-12 sm:w-12"
+            >
+              <ChevronRight aria-hidden="true" size={20} />
+            </button>
+          </div>
+        </div>
       </div>
-    </div>
+    </section>
   );
 };
 
