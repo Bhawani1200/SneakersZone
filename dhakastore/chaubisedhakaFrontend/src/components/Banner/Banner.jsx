@@ -10,18 +10,15 @@ const MotionImg = motion.img;
 
 const Banner = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
   const activeSlide = slides[currentSlide];
 
   useEffect(() => {
-    if (isPaused) return undefined;
-
     const timer = setInterval(() => {
       setCurrentSlide((previous) => (previous + 1) % slides.length);
     }, 10000);
 
     return () => clearInterval(timer);
-  }, [isPaused]);
+  }, []);
 
   const showNextSlide = () => {
     setCurrentSlide((previous) => (previous + 1) % slides.length);
@@ -35,14 +32,6 @@ const Banner = () => {
     <section
       aria-label="Featured collections"
       aria-roledescription="carousel"
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
-      onFocus={() => setIsPaused(true)}
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) {
-          setIsPaused(false);
-        }
-      }}
       className="relative isolate h-[min(760px,82svh)] min-h-[590px] max-h-[760px] overflow-hidden bg-neutral-950 text-white"
     >
       <AnimatePresence mode="wait">
@@ -113,34 +102,25 @@ const Banner = () => {
         </div>
 
         <div className="flex items-end justify-between gap-6 border-t border-white/25 pt-5 sm:pt-6">
-          <div className="flex items-center gap-5 sm:gap-8">
-            <p className="min-w-[58px] font-serif text-2xl tabular-nums sm:text-3xl">
-              <span>{String(currentSlide + 1).padStart(2, "0")}</span>
-              <span className="mx-1 text-white/45">/</span>
-              <span className="text-white/55">
-                {String(slides.length).padStart(2, "0")}
-              </span>
-            </p>
-            <div className="flex items-center gap-2" aria-label="Choose a slide">
-              {slides.map((slide, index) => (
-                <button
-                  key={slide.id}
-                  type="button"
-                  onClick={() => setCurrentSlide(index)}
-                  aria-label={`Go to slide ${index + 1}: ${slide.title}`}
-                  aria-current={index === currentSlide ? "true" : undefined}
-                  className="group flex h-8 items-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-                >
-                  <span
-                    className={`h-1 rounded-full transition-all duration-300 ${
-                      index === currentSlide
-                        ? "w-10 bg-amber-200 sm:w-14"
-                        : "w-5 bg-white/45 group-hover:bg-white/80"
-                    }`}
-                  />
-                </button>
-              ))}
-            </div>
+          <div className="flex items-center gap-2" aria-label="Choose a slide">
+            {slides.map((slide, index) => (
+              <button
+                key={slide.id}
+                type="button"
+                onClick={() => setCurrentSlide(index)}
+                aria-label={`Go to slide ${index + 1}: ${slide.title}`}
+                aria-current={index === currentSlide ? "true" : undefined}
+                className="group flex h-8 items-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              >
+                <span
+                  className={`h-1 rounded-full transition-all duration-300 ${
+                    index === currentSlide
+                      ? "w-10 bg-amber-200 sm:w-14"
+                      : "w-5 bg-white/45 group-hover:bg-white/80"
+                  }`}
+                />
+              </button>
+            ))}
           </div>
 
           <div className="flex items-center gap-2">

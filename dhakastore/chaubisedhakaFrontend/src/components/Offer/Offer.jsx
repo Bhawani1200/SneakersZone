@@ -96,80 +96,90 @@ const DealsOfTheDay = () => {
   return (
     <section
       id="offer-section"
-      className="pt-52 pb-20 bg-gradient-to-br from-red-50 to-orange-50 dark:from-zinc-950 dark:to-zinc-900 overflow-hidden"
+      className="relative isolate overflow-hidden bg-[#0c0a08] py-16 text-white sm:py-20 lg:py-24"
     >
-      <div className="w-full max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-12">
+      <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+        <div className="absolute -top-56 left-1/2 h-[34rem] w-[56rem] -translate-x-1/2 rounded-full bg-amber-500/[0.12] blur-[120px]" />
+        <div className="absolute -bottom-72 -right-32 h-[32rem] w-[32rem] rounded-full bg-orange-700/[0.10] blur-[120px]" />
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(12,10,8,0.12)_0%,#0c0a08_82%)]" />
+      </div>
+
+      <div className="mx-auto w-full max-w-[1920px] px-4 sm:px-6 lg:px-12">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
-          className="text-center mb-12"
+          className="mb-12 text-center sm:mb-16"
         >
-          <div className="flex flex-col items-center justify-center mb-10 gap-4">
-            <div className="flex items-center justify-center gap-3">
-              <Flame className="w-8 h-8 text-red-600 animate-pulse" />
-              <span className="text-red-600 font-black uppercase tracking-[0.3em] text-sm">
-                Limited Time Offer
+          <div className="mb-8 flex flex-col items-center justify-center gap-6 sm:mb-10">
+            <div className="inline-flex items-center gap-2.5 rounded-full border border-amber-200/20 bg-white/[0.04] px-4 py-2 backdrop-blur-sm">
+              <Flame className="h-4 w-4 text-amber-400" />
+              <span className="text-[10px] font-bold uppercase tracking-[0.24em] text-amber-100/80 sm:text-xs">
+                The daily edit <span className="mx-1.5 text-amber-400/60">/</span> Limited time
               </span>
-              <Flame className="w-8 h-8 text-red-600 animate-pulse" />
             </div>
-            <h2 className="text-4xl md:text-7xl font-black text-gray-900 dark:text-gray-100 uppercase italic tracking-tighter">
-              Deals <span className="text-red-600">Of The Day</span>
+            <h2 className="max-w-5xl text-5xl font-black uppercase leading-[0.9] tracking-[-0.065em] text-white sm:text-7xl md:text-8xl">
+              Deals of the{" "}
+              <span className="bg-gradient-to-r from-amber-200 via-amber-400 to-orange-500 bg-clip-text text-transparent">
+                day.
+              </span>
             </h2>
+            <p className="max-w-xl text-sm leading-6 text-zinc-400 sm:text-base">
+              Exceptional finds, special prices. Make your move before today's
+              edit is gone.
+            </p>
           </div>
 
-          {/* Countdown Timer */}
-          <div className="flex items-center justify-center gap-4">
-            <div className="bg-white dark:bg-zinc-800 rounded-xl px-8 py-5 shadow-xl border border-red-100 dark:border-red-900/30">
-              <div className="text-4xl font-extrabold text-red-600">
-                {String(timeLeft.hours).padStart(2, "0")}
+          <div
+            className="flex items-center justify-center gap-2.5 sm:gap-4"
+            role="group"
+            aria-label="Time remaining"
+          >
+            {[
+              ["Hours", timeLeft.hours],
+              ["Minutes", timeLeft.minutes],
+              ["Seconds", timeLeft.seconds],
+            ].map(([label, value], index) => (
+              <div key={label} className="flex items-center gap-2.5 sm:gap-4">
+                <div className="min-w-[4.5rem] rounded-xl border border-white/10 bg-white/[0.045] px-3 py-3 shadow-[0_12px_40px_rgba(0,0,0,0.2)] backdrop-blur-md sm:min-w-[6.5rem] sm:rounded-2xl sm:px-6 sm:py-4">
+                  <div className="font-mono text-3xl font-semibold tabular-nums tracking-tight text-amber-300 sm:text-5xl">
+                    {String(value).padStart(2, "0")}
+                  </div>
+                  <div className="mt-1 text-[9px] font-semibold uppercase tracking-[0.18em] text-zinc-500 sm:text-[10px]">
+                    {label}
+                  </div>
+                </div>
+                {index < 2 && (
+                  <span className="pb-4 text-xl font-light text-amber-400/60 sm:text-2xl">
+                    :
+                  </span>
+                )}
               </div>
-              <div className="text-sm font-bold text-zinc-500 dark:text-zinc-400 uppercase mt-1">
-                Hours
-              </div>
-            </div>
-            <div className="text-3xl font-bold">:</div>
-            <div className="bg-white dark:bg-zinc-800 rounded-xl px-8 py-5 shadow-xl border border-red-100 dark:border-red-900/30">
-              <div className="text-4xl font-extrabold text-red-600">
-                {String(timeLeft.minutes).padStart(2, "0")}
-              </div>
-              <div className="text-sm font-bold text-zinc-500 dark:text-zinc-400 uppercase mt-1">
-                Minutes
-              </div>
-            </div>
-            <div className="text-3xl font-bold">:</div>
-            <div className="bg-white dark:bg-zinc-800 rounded-xl px-8 py-5 shadow-xl border border-red-100 dark:border-red-900/30">
-              <div className="text-4xl font-extrabold text-red-600">
-                {String(timeLeft.seconds).padStart(2, "0")}
-              </div>
-              <div className="text-sm font-bold text-zinc-500 dark:text-zinc-400 uppercase mt-1">
-                Seconds
-              </div>
-            </div>
+            ))}
           </div>
         </motion.div>
 
         <div className="relative group">
-          {/* Scroll Buttons */}
           <button
             onClick={() => scroll("left")}
-            className="hidden lg:flex absolute -left-6 top-1/2 -translate-y-1/2 z-20 w-14 h-14 bg-white dark:bg-zinc-800 shadow-2xl rounded-full items-center justify-center hover:bg-zinc-100 dark:hover:bg-zinc-700 transition-all hover:scale-110 border border-zinc-200 dark:border-zinc-700 opacity-0 group-hover:opacity-100"
+            aria-label="Scroll deals left"
+            className="absolute -left-5 top-1/2 z-20 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-white/10 bg-zinc-900/90 text-white shadow-xl backdrop-blur transition hover:scale-105 hover:bg-zinc-800 group-hover:opacity-100 lg:flex"
           >
-            <ChevronLeft className="w-8 h-8" />
+            <ChevronLeft className="h-5 w-5" />
           </button>
           <button
             onClick={() => scroll("right")}
-            className="hidden lg:flex absolute -right-6 top-1/2 -translate-y-1/2 z-20 w-14 h-14 bg-white dark:bg-zinc-800 shadow-2xl rounded-full items-center justify-center hover:bg-zinc-100 dark:hover:bg-zinc-700 transition-all hover:scale-110 border border-zinc-200 dark:border-zinc-700 opacity-0 group-hover:opacity-100"
+            aria-label="Scroll deals right"
+            className="absolute -right-5 top-1/2 z-20 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-white/10 bg-zinc-900/90 text-white shadow-xl backdrop-blur transition hover:scale-105 hover:bg-zinc-800 group-hover:opacity-100 lg:flex"
           >
-            <ChevronRight className="w-8 h-8" />
+            <ChevronRight className="h-5 w-5" />
           </button>
 
-          {/* Scrollable Products */}
           {isLoading ? (
             <div className="flex flex-col items-center justify-center gap-4 py-20 min-h-[300px]">
-              <Loader2 className="w-10 h-10 text-red-600 animate-spin" />
-              <p className="text-zinc-500 font-bold animate-pulse">
+              <Loader2 className="h-9 w-9 animate-spin text-amber-400" />
+              <p className="animate-pulse text-sm font-medium tracking-wide text-zinc-400">
                 Fetching Daily Deals...
               </p>
             </div>
@@ -189,9 +199,9 @@ const DealsOfTheDay = () => {
               ))}
             </div>
           ) : (
-            <div className="flex flex-col items-center justify-center py-20 bg-white dark:bg-zinc-900/50 rounded-3xl border border-dashed border-red-200 dark:border-red-900">
-              <Flame className="w-16 h-16 text-zinc-300 dark:text-zinc-700 mb-4" />
-              <p className="text-zinc-500 font-bold text-xl">
+            <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-white/15 bg-white/[0.025] py-20">
+              <Flame className="mb-4 h-12 w-12 text-amber-400/50" />
+              <p className="text-lg font-medium text-zinc-400">
                 No active deals at the moment
               </p>
             </div>

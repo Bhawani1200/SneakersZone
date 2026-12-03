@@ -42,6 +42,26 @@
   flex-direction: column;
 }
 
+.whatsapp-close-button {
+  display: flex;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  margin-left: auto;
+  border: 0;
+  border-radius: 50%;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.whatsapp-close-button:hover {
+  background: rgb(255 255 255 / 15%);
+}
+
 .whatsapp-header-name {
   font-size: 15px;
   font-weight: 700;

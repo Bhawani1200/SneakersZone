@@ -66,9 +66,6 @@ const Home = () => {
   const newLaunchesProducts = productList.filter((p) =>
     p.sections?.includes("newLaunches"),
   );
-  const offerProducts = productList.filter((p) =>
-    p.sections?.includes("offer"),
-  );
   const featuredProducts = productList.filter((p) =>
     p.sections?.includes("featured"),
   );
@@ -113,16 +110,14 @@ const Home = () => {
         <FeaturedProducts products={featuredProducts} />
       </motion.div>
 
-      {offerProducts.length > 0 && (
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-        >
-          <Offer products={offerProducts} />
-        </motion.div>
-      )}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.6 }}
+      >
+        <Offer />
+      </motion.div>
 
       <motion.div
         initial={{ opacity: 0, y: 20 }}
