@@ -73,7 +73,6 @@ const Home = () => {
   return (
     <div className="w-full mx-auto">
       <Banner />
-      {/* <CategoryShowcase /> */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
@@ -82,6 +81,8 @@ const Home = () => {
       >
         <ServiceFeatures />
       </motion.div>
+
+      <CategoryShowcase products={productList} />
 
       <motion.div
         initial={{ opacity: 0, y: 20 }}
