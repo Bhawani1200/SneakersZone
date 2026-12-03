@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "motion/react";
-import { ChevronLeft, ChevronRight, Flame, Loader2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, Flame } from "lucide-react";
 import LaunchCard from "../shared/LaunchCard";
 import api from "../../api/api";
 
@@ -92,6 +92,7 @@ const DealsOfTheDay = () => {
   };
 
   const dealsProducts = products;
+  if (isLoading || dealsProducts.length === 0) return null;
 
   return (
     <section
@@ -176,36 +177,20 @@ const DealsOfTheDay = () => {
             <ChevronRight className="h-5 w-5" />
           </button>
 
-          {isLoading ? (
-            <div className="flex flex-col items-center justify-center gap-4 py-20 min-h-[300px]">
-              <Loader2 className="h-9 w-9 animate-spin text-amber-400" />
-              <p className="animate-pulse text-sm font-medium tracking-wide text-zinc-400">
-                Fetching Daily Deals...
-              </p>
-            </div>
-          ) : dealsProducts.length > 0 ? (
-            <div
-              ref={scrollRef}
-              className="flex overflow-x-auto scrollbar-hide scroll-smooth pb-8 -mx-2 sm:-mx-3"
-              style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
-            >
-              {dealsProducts.map((product) => (
-                <div
-                  key={product.productId}
-                  className="flex-shrink-0 w-full sm:w-1/2 lg:w-1/4 px-2 sm:px-3 pt-6"
-                >
-                  <LaunchCard {...product} tag="Limited Deal" />
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-white/15 bg-white/[0.025] py-20">
-              <Flame className="mb-4 h-12 w-12 text-amber-400/50" />
-              <p className="text-lg font-medium text-zinc-400">
-                No active deals at the moment
-              </p>
-            </div>
-          )}
+          <div
+            ref={scrollRef}
+            className="flex overflow-x-auto scrollbar-hide scroll-smooth pb-8 -mx-2 sm:-mx-3"
+            style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
+          >
+            {dealsProducts.map((product) => (
+              <div
+                key={product.productId}
+                className="flex-shrink-0 w-full sm:w-1/2 lg:w-1/4 px-2 sm:px-3 pt-6"
+              >
+                <LaunchCard {...product} tag="Limited Deal" />
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </section>

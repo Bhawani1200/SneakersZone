@@ -2,7 +2,7 @@ import React from "react";
 import { useState } from "react";
 import { MdAddShoppingCart } from "react-icons/md";
 import Loader from "../../shared/Loader";
-import { FaBoxOpen, FaTag } from "react-icons/fa";
+import { FaTag } from "react-icons/fa";
 import { DataGrid } from "@mui/x-data-grid";
 import { useDispatch, useSelector } from "react-redux";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
@@ -11,7 +11,11 @@ import { useDashboardProductFilter } from "../../../hook/useProductFilter";
 import AddProductForm from "../product/AddProductForm";
 import Modal from "../../shared/Modal";
 import DeleteModal from "../../shared/DeleteModal";
-import { deleteProduct, updateProductFromDashboard } from "../../../store/actions";
+import {
+  dashboardProductsAction,
+  deleteProduct,
+  updateProductFromDashboard,
+} from "../../../store/actions";
 import toast from "react-hot-toast";
 import ImageUploadForm from "../product/ImageUploadForm";
 import ProductViewModal from "../../shared/ProductViewModal";
@@ -35,6 +39,15 @@ const Offers = () => {
   const [searchParams] = useSearchParams();
   const pathname = useLocation().pathname;
   const params = new URLSearchParams(searchParams);
+  const dashboardParams = new URLSearchParams();
+  dashboardParams.set(
+    "pageNumber",
+    String(Number(searchParams.get("page") || 1) - 1),
+  );
+  dashboardParams.set("pageSize", searchParams.get("pageSize") || "10");
+  const keyword = searchParams.get("keyword");
+  if (keyword) dashboardParams.set("keyword", keyword);
+  const dashboardQuery = dashboardParams.toString();
 
   useDashboardProductFilter();
 
@@ -69,21 +82,12 @@ const Offers = () => {
         setLoader,
         () => {}, 
         isAdmin,
+        dashboardQuery,
       ),
     );
   };
 
-  // Filter products that belong to the 'offer' section
-  const offerProducts = products?.filter((item) => {
-    const sections = item.sections || item.productSections || item.tags || [];
-    if (Array.isArray(sections)) {
-      return sections.includes("offer");
-    } else if (typeof sections === "string") {
-      return sections.split(",").map(s => s.trim()).includes("offer");
-    }
-    return false;
-  }) || [];
-
+  const offerProducts = products || [];
   const emptyProduct = offerProducts.length === 0;
 
   const tableRecords = offerProducts.map((item) => {
@@ -98,6 +102,7 @@ const Offers = () => {
       specialPrice: item.specialPrice,
       gender: item.gender,
       categoryId: item.categoryId || item.category?.categoryId,
+      categoryName: item.categoryName || item.category?.categoryName,
       brand: item.brand,
       sellerName: item.sellerName,
       inStock: item.inStock,
@@ -171,7 +176,7 @@ const Offers = () => {
             </div>
             <div>
                 <h1 className="text-2xl font-bold text-slate-800 tracking-tight">Special Offers</h1>
-                <p className="text-sm text-slate-500 font-medium italic">Manage "Deals of the Day" products</p>
+                <p className="text-sm text-slate-500 font-medium">Enable an offer to feature a product on the homepage. Edit a product to set its discount.</p>
             </div>
         </div>
 
@@ -183,7 +188,7 @@ const Offers = () => {
             type="text"
             value={searchTerm}
             onChange={handleSearchChange}
-            placeholder="Search offers..."
+            placeholder="Search products..."
             className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent shadow-sm transition-all duration-300"
           />
           <div className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-red-500 transition-colors">
@@ -215,21 +220,43 @@ const Offers = () => {
 
       {isLoading ? (
         <Loader />
+      ) : errorMessage ? (
+        <div
+          role="alert"
+          className="flex flex-col items-center gap-3 py-12 text-center text-red-600"
+        >
+          <p>{errorMessage}</p>
+          <button
+            type="button"
+            onClick={() => dispatch(dashboardProductsAction(isAdmin, dashboardQuery))}
+            className="rounded-lg bg-red-600 px-4 py-2 font-semibold text-white hover:bg-red-700"
+          >
+            Try again
+          </button>
+        </div>
       ) : (
         <>
           {emptyProduct ? (
             <div className="flex flex-col items-center justify-center text-gray-600 py-20 bg-white rounded-2xl border-2 border-dashed border-slate-200 shadow-xs">
               <FaTag size={60} className="mb-4 text-slate-200" />
               <h2 className="text-2xl font-bold text-slate-800">
-                No active offers found
+                No products found
               </h2>
-              <p className="text-slate-500 mt-2">Assign the "Offer" section to products to see them here.</p>
+              <p className="text-slate-500 mt-2">Add products before managing homepage offers.</p>
             </div>
           ) : (
             <div className="max-w-full bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
               <DataGrid
                 className="w-full"
                 rows={tableRecords}
+                rowCount={pagination.totalElements || 0}
+                paginationMode="server"
+                paginationModel={{
+                  page: Number(searchParams.get("page") || 1) - 1,
+                  pageSize: Number(searchParams.get("pageSize") || 10),
+                }}
+                pageSizeOptions={[10, 25, 50]}
+                onPaginationModelChange={handlePaginationChange}
                 columns={specialOfferTableColumn(
                   handleEdit,
                   handleDelete,
@@ -240,7 +267,6 @@ const Offers = () => {
                 autoHeight
                 disableRowSelectionOnClick
                 disableColumnResize
-                hideFooter
               />
             </div>
           )}
@@ -256,6 +282,7 @@ const Offers = () => {
           setOpen={openUpdateModal ? setOpenUpdateModal : setOpenAddModal}
           product={selectedProduct}
           update={openUpdateModal}
+          refreshQuery={dashboardQuery}
         />
       </Modal>
 

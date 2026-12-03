@@ -607,7 +607,8 @@ export const dashboardProductsAction =
   };
 
 export const updateProductFromDashboard =
-  (sendData, toast, reset, setLoader, setOpen, isAdmin) => async (dispatch) => {
+  (sendData, toast, reset, setLoader, setOpen, isAdmin, refreshQuery = "") =>
+  async (dispatch) => {
     try {
       setLoader(true);
       const endpoint = isAdmin ? "/admin/products/" : "/seller/products/";
@@ -629,7 +630,7 @@ export const updateProductFromDashboard =
       setLoader(false);
       setOpen(false);
 
-      await dispatch(dashboardProductsAction(isAdmin, ""));
+      await dispatch(dashboardProductsAction(isAdmin, refreshQuery));
       await dispatch(fetchFiltersAction());
     } catch (error) {
       console.error("Update error:", error);

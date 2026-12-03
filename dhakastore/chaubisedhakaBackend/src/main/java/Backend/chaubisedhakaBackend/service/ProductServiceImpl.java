@@ -776,6 +776,7 @@ public class ProductServiceImpl implements ProductService{
         dto.setSize(product.getSize());
         dto.setColor(product.getColor());
         dto.setInStock(product.getInStock());
+        dto.setSections(product.getSections() != null ? product.getSections() : new ArrayList<>());
         if (product.getCategory() != null) {
             dto.setCategoryName(product.getCategory().getCategoryName());
         }

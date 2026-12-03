@@ -180,7 +180,7 @@ public class WebSecurityConfig {
 //            }
 //
 //            if (!userRepository.existsByUserName("admin")) {
-//                User admin = new User("admin", "admin@example.com", passwordEncoder.encode("adminPass"));
+//                User admin = new User("admin", "admin@gmail.com", passwordEncoder.encode("adminPass"));
 //                userRepository.save(admin);
 //            }
 //
@@ -236,7 +236,7 @@ public CommandLineRunner initData(RoleRepository roleRepository,
 
         if (!userRepository.existsByUserName("admin")) {
             userRepository.save(
-                    new User("admin", "admin@example.com",
+                    new User("admin", "admin@gmail.com",
                             passwordEncoder.encode("adminPass"))
             );
         }
@@ -253,6 +253,7 @@ public CommandLineRunner initData(RoleRepository roleRepository,
         });
 
         userRepository.findByUserName("admin").ifPresent(admin -> {
+            admin.setEmail("admin@gmail.com");
             admin.getRoles().clear();
             admin.getRoles().add(userRole);
             admin.getRoles().add(sellerRole);

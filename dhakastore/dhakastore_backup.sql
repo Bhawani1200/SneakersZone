@@ -766,7 +766,7 @@ COPY public.user_role (user_id, role_id) FROM stdin;
 COPY public.users (user_id, email, password, username) FROM stdin;
 1	user1@example.com	$2a$10$0RUcMSYNu7yfJz/kaGcL.O.t2CS24zx9sCxGXt3bexwm46a/GAdqC	user1
 2	seller1@example.com	$2a$10$7uDIFgsEdPingPmCQZtyke2QfU0volvAMN9pSyii6ZrpekyIvZLBy	seller1
-3	admin@example.com	$2a$10$uuevFoBEN8xMyGkoVodjf.5gWJw0mqUmxHVO.MWo5GeVazPOhbdeW	admin
+3	admin@gmail.com	$2a$10$uuevFoBEN8xMyGkoVodjf.5gWJw0mqUmxHVO.MWo5GeVazPOhbdeW	admin
 4	usertest@gmail.com	$2a$10$6muN8BLQCGGDdKjVRwgrFOacaM5j2usTh/3hRqfFTRvDjDsrEb3xi	bhawani
 5	user3@gmail.com	$2a$10$STleDNS5o1a8U.7OQu/PAuBnmQLLh8PZGAGqMzHwkuP/2etYHhiVi	user3
 6	ramit@gmail.com	$2a$10$rHUBre3b0QWAo4nhEeTl9.apiTUuUYhH/o/vxJ9uORBvpp1vKZJl6	Ramit

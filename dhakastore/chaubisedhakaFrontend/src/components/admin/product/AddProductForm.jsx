@@ -272,7 +272,12 @@ const PRODUCT_SECTIONS = [
   { id: "bestSeller", label: "Best Seller" },
 ];
 
-const AddProductForm = ({ setOpen, product, update = false }) => {
+const AddProductForm = ({
+  setOpen,
+  product,
+  update = false,
+  refreshQuery = "",
+}) => {
   const [loader, setLoader] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState(false);
   const [selectedGender, setSelectedGender] = useState("UNISEX");
@@ -377,6 +382,7 @@ const AddProductForm = ({ setOpen, product, update = false }) => {
           setLoader,
           setOpen,
           isAdmin,
+          refreshQuery,
         ),
       );
     } else {
@@ -473,9 +479,11 @@ const AddProductForm = ({ setOpen, product, update = false }) => {
         setSelectedSections([]);
       }
 
-      if (product?.categoryId && categories?.length > 0) {
+      if ((product?.categoryId || product?.categoryName) && categories?.length > 0) {
         const pCat = categories.find(
-          (c) => c.categoryId === product.categoryId,
+          (c) =>
+            c.categoryId === product.categoryId ||
+            c.categoryName === product.categoryName,
         );
         if (pCat) setSelectedCategory(pCat);
       }
@@ -499,7 +507,10 @@ const AddProductForm = ({ setOpen, product, update = false }) => {
 
   useEffect(() => {
     if (!categoryLoader && categories?.length > 0) {
-      if (!selectedCategory && (!update || !product?.categoryId)) {
+      if (
+        !selectedCategory &&
+        (!update || (!product?.categoryId && !product?.categoryName))
+      ) {
         setSelectedCategory(categories[0]);
       }
     }

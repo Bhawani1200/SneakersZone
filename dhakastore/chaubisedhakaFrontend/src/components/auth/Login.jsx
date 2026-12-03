@@ -18,6 +18,9 @@ const Login = () => {
   const dispatch = useDispatch();
   const [loader, setLoader] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [rememberMe, setRememberMe] = useState(
+    () => Boolean(localStorage.getItem("rememberedUsername")),
+  );
 
   const togglePassword = () => setShowPassword(!showPassword);
 
@@ -28,10 +31,17 @@ const Login = () => {
     formState: { errors },
   } = useForm({
     mode: "onTouched",
+    defaultValues: {
+      username: localStorage.getItem("rememberedUsername") || "",
+    },
   });
 
   const loginHandler = async (data) => {
-    console.log("Click login");
+    if (rememberMe) {
+      localStorage.setItem("rememberedUsername", data.username);
+    } else {
+      localStorage.removeItem("rememberedUsername");
+    }
     dispatch(authenticateLoginUser(data, toast, reset, navigate, setLoader));
   };
 
@@ -40,6 +50,7 @@ const Login = () => {
     <div className="min-h-[calc(100vh-80px)] flex justify-center items-center text-gray-900 bg-gray-50/50 font-bodyFont py-12 px-6 sm:px-12">
       <form
         onSubmit={handleSubmit(loginHandler)}
+        autoComplete="on"
         className="w-full max-w-[440px] shadow-[0_8px_30px_rgb(0,0,0,0.06)] border border-gray-100/80 py-10 px-8 sm:px-10 rounded-[32px] bg-white"
       >
         {/* HEADER */}
@@ -83,13 +94,14 @@ const Login = () => {
               htmlFor="username"
               className="text-base font-bold text-[#111]"
             >
-              Email <span className="text-red-500">*</span>
+              Username or Email <span className="text-red-500">*</span>
             </label>
             <input
               {...register("username", { required: true })}
               id="username"
               type="text"
-              placeholder="Enter your email"
+              autoComplete="username"
+              placeholder="Enter your username or email"
               className="w-full border border-gray-300 rounded-md px-4 py-2.5 outline-none focus:border-blue-600 transition-colors placeholder:text-gray-400 text-base"
             />
             {errors.username && (
@@ -111,6 +123,7 @@ const Login = () => {
                 {...register("password", { required: true })}
                 id="password"
                 type={showPassword ? "text" : "password"}
+                autoComplete="current-password"
                 placeholder="Enter your password"
                 className="w-full border border-gray-300 rounded-md px-4 py-2.5 outline-none focus:border-blue-600 transition-colors placeholder:text-gray-400 text-base"
               />
@@ -129,7 +142,16 @@ const Login = () => {
             )}
           </div>
 
-          <div className="flex w-full mt-1">
+          <div className="flex w-full mt-1 items-center justify-between">
+            <label className="flex items-center gap-2 text-sm text-gray-600">
+              <input
+                type="checkbox"
+                checked={rememberMe}
+                onChange={(event) => setRememberMe(event.target.checked)}
+                className="h-4 w-4 accent-blue-600"
+              />
+              Remember me
+            </label>
             <a
               href="#"
               className="text-blue-600 text-[15px] font-bold hover:underline"
